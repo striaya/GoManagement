@@ -155,6 +155,22 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteTask,
 	)
+	//TaskAssignee
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/assignees",
+		middleware.Auth(),
+		controllers.AddTaskAssignee,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/assignees",
+		middleware.Auth(),
+		controllers.GetTaskAssignees,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/assignees/:assigneeId",
+		middleware.Auth(),
+		controllers.DeleteTaskAssignee,
+	)
 
 	//Profile
 	router.GET(
