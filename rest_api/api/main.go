@@ -306,6 +306,37 @@ func main() {
 		middleware.Auth(),
 		controllers.RemoveTaskLabel,
 	)
+	//TimeEntry
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/time-entries",
+		middleware.Auth(),
+		controllers.StartTimeEntry,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/time-entries",
+		middleware.Auth(),
+		controllers.GetTimeEntries,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/time-entries/:entryId",
+		middleware.Auth(),
+		controllers.GetTimeEntry,
+	)
+	router.PUT(
+		"/api/projects/:id/tasks/:taskId/time-entries/:entryId",
+		middleware.Auth(),
+		controllers.UpdateTimeEntry,
+	)
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/time-entries/:entryId/stop",
+		middleware.Auth(),
+		controllers.StopTimeEntry,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/time-entries/:entryId",
+		middleware.Auth(),
+		controllers.DeleteTimeEntry,
+	)
 
 	//Profile
 	router.GET(
