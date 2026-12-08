@@ -197,7 +197,7 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteComment,
 	)
-	
+
 	//Checklist
 	router.POST(
 		"/api/projects/:id/tasks/:taskId/checklists",
@@ -238,6 +238,32 @@ func main() {
 		"/api/projects/:id/tasks/:taskId/checklists/:checklistId/items/:itemId",
 		middleware.Auth(),
 		controllers.DeleteChecklistItem,
+	)
+	//Attachment
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/attachments",
+		middleware.Auth(),
+		controllers.CreateAttachment,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/attachments",
+		middleware.Auth(),
+		controllers.GetAttachments,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/attachments/:attachmentId",
+		middleware.Auth(),
+		controllers.GetAttachment,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/attachments/:attachmentId/download",
+		middleware.Auth(),
+		controllers.DownloadAttachment,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/attachments/:attachmentId",
+		middleware.Auth(),
+		controllers.DeleteAttachment,
 	)
 
 	//Profile
