@@ -171,6 +171,32 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteTaskAssignee,
 	)
+	//Comment
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/comments",
+		middleware.Auth(),
+		controllers.CreateComment,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/comments",
+		middleware.Auth(),
+		controllers.GetComments,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/comments/:commentId",
+		middleware.Auth(),
+		controllers.GetComment,
+	)
+	router.PUT(
+		"/api/projects/:id/tasks/:taskId/comments/:commentId",
+		middleware.Auth(),
+		controllers.UpdateComment,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/comments/:commentId",
+		middleware.Auth(),
+		controllers.DeleteComment,
+	)
 
 	//Profile
 	router.GET(
