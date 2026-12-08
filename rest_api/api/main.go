@@ -50,12 +50,12 @@ func main() {
 
 	//Workspace
 	router.POST(
-		"api/workspaces",
+		"/api/workspaces",
 		middleware.Auth(),
 		controllers.CreateWorkspace,
 	)
 	router.GET(
-		"api/workspaces",
+		"/api/workspaces",
 		middleware.Auth(),
 		controllers.GetWorkspaces,
 	)
@@ -73,6 +73,31 @@ func main() {
 		"/api/workspaces/:id",
 		middleware.Auth(),
 		controllers.DeleteWorkspace,
+	)
+	router.POST(
+		"/api/workspaces/:id/members",
+		middleware.Auth(),
+		controllers.AddWorkspaceMember,
+	)
+	router.GET(
+		"/api/workspaces/:id/members",
+		middleware.Auth(),
+		controllers.GetWorkspaceMembers,
+	)
+	router.GET(
+		"/api/workspaces/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.GetWorkspaceMember,
+	)
+	router.PUT(
+		"/api/workspaces/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.UpdateWorkspaceMember,
+	)
+	router.DELETE(
+		"/api/workspaces/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.DeleteWorkspaceMember,
 	)
 
 	//Project

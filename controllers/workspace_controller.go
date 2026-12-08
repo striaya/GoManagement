@@ -93,37 +93,16 @@ func CreateWorkspace(c *gin.Context) {
 }
 
 func GetWorkspaces(c *gin.Context) {
-	claims, exists := c.Get("claims")
-
-	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"message": "User tidak terautentikasi",
-		})
-		return
-	}
-
-	jwtClaims, ok := claims.(jwt.MapClaims)
-
+	userID, ok := taskActorID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"message": "Claims tidak valid",
-		})
 		return
 	}
-
-	userIDFloat, ok := jwtClaims["user_id"].(float64)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"message": "User ID tidak valid",
-		})
-		return
-	}
-
-	userID := uint(userIDFloat)
 
 	var workspaces []models.Workspace
 	if err := database.DB.
-		Where("owner_id = ?", userID).
+		Joins("LEFT JOIN workspace_members ON workspace_members.workspace_id = workspaces.id").
+		Where("workspace_members.user_id = ? OR workspaces.owner_id = ?", userID, userID).
+		Distinct("workspaces.*").
 		Find(&workspaces).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Gagal mengambil workspace",
@@ -139,14 +118,8 @@ func GetWorkspaces(c *gin.Context) {
 }
 
 func GetWorkspace(c *gin.Context) {
-	id := c.Param("id")
-
-	var workspace models.Workspace
-
-	if err := database.DB.First(&workspace, id).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"message": "Workspace tidak ditemukan",
-		})
+	workspace, _, _, ok := loadWorkspaceMemberContext(c)
+	if !ok {
 		return
 	}
 
