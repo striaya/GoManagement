@@ -265,6 +265,47 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteAttachment,
 	)
+	//Label
+	router.POST(
+		"/api/projects/:id/labels",
+		middleware.Auth(),
+		controllers.CreateLabel,
+	)
+	router.GET(
+		"/api/projects/:id/labels",
+		middleware.Auth(),
+		controllers.GetLabels,
+	)
+	router.GET(
+		"/api/projects/:id/labels/:labelId",
+		middleware.Auth(),
+		controllers.GetLabel,
+	)
+	router.PUT(
+		"/api/projects/:id/labels/:labelId",
+		middleware.Auth(),
+		controllers.UpdateLabel,
+	)
+	router.DELETE(
+		"/api/projects/:id/labels/:labelId",
+		middleware.Auth(),
+		controllers.DeleteLabel,
+	)
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/labels",
+		middleware.Auth(),
+		controllers.AddTaskLabel,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/labels",
+		middleware.Auth(),
+		controllers.GetTaskLabels,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/labels/:labelId",
+		middleware.Auth(),
+		controllers.RemoveTaskLabel,
+	)
 
 	//Profile
 	router.GET(
