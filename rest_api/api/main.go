@@ -43,7 +43,7 @@ func main() {
 	seeders.SeedRoles()
 	seeders.SeedDatabase()
 	router := gin.Default()
-	
+
 	//Auth
 	router.POST("/api/register", controllers.Register)
 	router.POST("/api/login", controllers.Login)
@@ -82,7 +82,7 @@ func main() {
 		controllers.CreateProject,
 	)
 	router.GET(
-		"/api/projects/",
+		"/api/projects",
 		middleware.Auth(),
 		controllers.GetProjects,
 	)
@@ -100,6 +100,33 @@ func main() {
 		"/api/projects/:id",
 		middleware.Auth(),
 		controllers.DeleteProject,
+	)
+
+	//ProjectMember
+	router.POST(
+		"/api/projects/:id/members",
+		middleware.Auth(),
+		controllers.AddProjectMember,
+	)
+	router.GET(
+		"/api/projects/:id/members",
+		middleware.Auth(),
+		controllers.GetProjectMembers,
+	)
+	router.GET(
+		"/api/projects/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.GetProjectMember,
+	)
+	router.PUT(
+		"/api/projects/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.UpdateProjectMember,
+	)
+	router.DELETE(
+		"/api/projects/:id/members/:memberId",
+		middleware.Auth(),
+		controllers.DeleteProjectMember,
 	)
 
 	//Profile

@@ -11,7 +11,7 @@ import (
 
 func Auth() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
+		authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
 
 		if authHeader == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{
@@ -21,7 +21,8 @@ func Auth() gin.HandlerFunc {
 			return
 		}
 
-		parts := strings.Split(authHeader, " ")
+		// Fields handles repeated spaces and tabs in the header safely.
+		parts := strings.Fields(authHeader)
 
 		if len(parts) != 2 || parts[0] != "Bearer" {
 			c.JSON(http.StatusUnauthorized, gin.H{
@@ -32,6 +33,14 @@ func Auth() gin.HandlerFunc {
 		}
 
 		tokenString := parts[1]
+		secret := os.Getenv("JWT_SECRET")
+		if secret == "" {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"message": "JWT_SECRET belum dikonfigurasi di server",
+			})
+			c.Abort()
+			return
+		}
 
 		token, err := jwt.Parse(
 			tokenString,
@@ -40,8 +49,9 @@ func Auth() gin.HandlerFunc {
 					return nil, jwt.ErrTokenSignatureInvalid
 				}
 
-				return []byte(os.Getenv("JWT_SECRET")), nil
+				return []byte(secret), nil
 			},
+			jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
 		)
 
 		if err != nil || !token.Valid {
