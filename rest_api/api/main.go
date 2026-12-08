@@ -124,6 +124,32 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteCalendarEvent,
 	)
+	//Notification
+	router.GET(
+		"/api/notifications",
+		middleware.Auth(),
+		controllers.GetNotifications,
+	)
+	router.PATCH(
+		"/api/notifications/read-all",
+		middleware.Auth(),
+		controllers.MarkAllNotificationsRead,
+	)
+	router.GET(
+		"/api/notifications/:notificationId",
+		middleware.Auth(),
+		controllers.GetNotification,
+	)
+	router.PATCH(
+		"/api/notifications/:notificationId/read",
+		middleware.Auth(),
+		controllers.MarkNotificationRead,
+	)
+	router.DELETE(
+		"/api/notifications/:notificationId",
+		middleware.Auth(),
+		controllers.DeleteNotification,
+	)
 
 	//Project
 	router.POST(

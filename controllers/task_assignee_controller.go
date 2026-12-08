@@ -113,8 +113,20 @@ func AddTaskAssignee(c *gin.Context) {
 	}
 
 	assignee := models.TaskAssignee{TaskID: task.ID, UserID: req.UserID}
-	if err := database.DB.Create(&assignee).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menambahkan assignee", "error": err.Error()})
+	err = database.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&assignee).Error; err != nil {
+			return err
+		}
+		notification := models.Notification{
+			UserID:  req.UserID,
+			Title:   "Kamu mendapat tugas baru",
+			Message: "Kamu ditugaskan ke task: " + task.Title,
+			Type:    "task_assigned",
+		}
+		return tx.Create(&notification).Error
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menambahkan assignee atau membuat notifikasi", "error": err.Error()})
 		return
 	}
 	if err := taskAssigneeQuery().First(&assignee, assignee.ID).Error; err != nil {
