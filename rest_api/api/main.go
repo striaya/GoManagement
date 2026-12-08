@@ -129,6 +129,33 @@ func main() {
 		controllers.DeleteProjectMember,
 	)
 
+	//Task
+	router.POST(
+		"/api/projects/:id/tasks",
+		middleware.Auth(),
+		controllers.CreateTask,
+	)
+	router.GET(
+		"/api/projects/:id/tasks",
+		middleware.Auth(),
+		controllers.GetTasks,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId",
+		middleware.Auth(),
+		controllers.GetTask,
+	)
+	router.PUT(
+		"/api/projects/:id/tasks/:taskId",
+		middleware.Auth(),
+		controllers.UpdateTask,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId",
+		middleware.Auth(),
+		controllers.DeleteTask,
+	)
+
 	//Profile
 	router.GET(
 		"/api/profile",
