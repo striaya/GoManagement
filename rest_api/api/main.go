@@ -99,6 +99,31 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteWorkspaceMember,
 	)
+	router.POST(
+		"/api/workspaces/:id/events",
+		middleware.Auth(),
+		controllers.CreateCalendarEvent,
+	)
+	router.GET(
+		"/api/workspaces/:id/events",
+		middleware.Auth(),
+		controllers.GetCalendarEvents,
+	)
+	router.GET(
+		"/api/workspaces/:id/events/:eventId",
+		middleware.Auth(),
+		controllers.GetCalendarEvent,
+	)
+	router.PUT(
+		"/api/workspaces/:id/events/:eventId",
+		middleware.Auth(),
+		controllers.UpdateCalendarEvent,
+	)
+	router.DELETE(
+		"/api/workspaces/:id/events/:eventId",
+		middleware.Auth(),
+		controllers.DeleteCalendarEvent,
+	)
 
 	//Project
 	router.POST(
