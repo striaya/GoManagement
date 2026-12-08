@@ -1,14 +1,14 @@
 package main
 
 import (
-	"net/http"
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+	"gomanagement/controllers"
 	"gomanagement/database"
+	"gomanagement/middleware"
 	"gomanagement/models"
 	"gomanagement/seeders"
-	"gomanagement/middleware"
-	"gomanagement/controllers"
-	"github.com/joho/godotenv"
+	"net/http"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 	}
 
 	database.Connect()
-	
+
 	database.DB.AutoMigrate(
 		&models.Role{},
 		&models.User{},
@@ -43,9 +43,11 @@ func main() {
 	seeders.SeedRoles()
 	seeders.SeedDatabase()
 	router := gin.Default()
+	
 	//Auth
 	router.POST("/api/register", controllers.Register)
 	router.POST("/api/login", controllers.Login)
+
 	//Workspace
 	router.POST(
 		"api/workspaces",
@@ -57,12 +59,49 @@ func main() {
 		middleware.Auth(),
 		controllers.GetWorkspaces,
 	)
+	router.GET(
+		"/api/workspaces/:id",
+		middleware.Auth(),
+		controllers.GetWorkspace,
+	)
+	router.PUT(
+		"/api/workspaces/:id",
+		middleware.Auth(),
+		controllers.UpdateWorkspace,
+	)
+	router.DELETE(
+		"/api/workspaces/:id",
+		middleware.Auth(),
+		controllers.DeleteWorkspace,
+	)
+
 	//Project
 	router.POST(
 		"/api/projects",
 		middleware.Auth(),
 		controllers.CreateProject,
 	)
+	router.GET(
+		"/api/projects/",
+		middleware.Auth(),
+		controllers.GetProjects,
+	)
+	router.GET(
+		"/api/projects/:id",
+		middleware.Auth(),
+		controllers.GetProjectDetail,
+	)
+	router.PUT(
+		"/api/projects/:id",
+		middleware.Auth(),
+		controllers.UpdateProject,
+	)
+	router.DELETE(
+		"/api/projects/:id",
+		middleware.Auth(),
+		controllers.DeleteProject,
+	)
+
 	//Profile
 	router.GET(
 		"/api/profile",

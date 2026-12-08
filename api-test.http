@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:8080
+@token = 
+
+GET http://localhost:8080/api/health
+
+POST http://localhost:8080/api/register
+Content-Type: application/json
+
+{
+    "name": "Satria",
+    "email": "satria@example.com",
+    "password": "password123"
+}
+
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+    "email": "satria@example.com",
+    "password": "password123"
+}
+
+GET {{baseUrl}}/api/profile
+Authorization: Bearer {{token}}
+
+GET {{baseUrl}}/api/workspaces/
+Authorization: Bearer {{token}}
+
+GET {{baseUrl}}/api/projects
+Authorization: Bearer {{token}}

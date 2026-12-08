@@ -1,11 +1,13 @@
 package controllers
 
 import (
-	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
 	"gomanagement/database"
 	"gomanagement/models"
+	"gorm.io/gorm"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 type CreateWorkspaceRequest struct {
@@ -179,7 +181,7 @@ func UpdateWorkspace(c *gin.Context) {
 		})
 		return
 	}
-	
+
 	jwtClaims, ok := claims.(jwt.MapClaims)
 
 	if !ok {
@@ -212,7 +214,7 @@ func UpdateWorkspace(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"message": "Data workspace tidak valid",
-			"error": err.Error(),
+			"error":   err.Error(),
 		})
 		return
 	}
@@ -223,22 +225,22 @@ func UpdateWorkspace(c *gin.Context) {
 	if err := database.DB.Save(&workspace).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Gagal memperbarui workspace",
-			"error": err.Error(),
+			"error":   err.Error(),
 		})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Workspace berhasil diperbarui",
+		"message":   "Workspace berhasil diperbarui",
 		"workspace": workspace,
 	})
 }
 
-func DeleteWorkspace(c * gin.Context) {
+func DeleteWorkspace(c *gin.Context) {
 	id := c.Param("id")
 	var workspace models.Workspace
 
-	if err := database.DB.First(&workspace, id).Error; err != nil {
+	if err := database.DB.Unscoped().First(&workspace, id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{
 			"message": "Workspace tidak ditemukan",
 		})
@@ -281,10 +283,19 @@ func DeleteWorkspace(c * gin.Context) {
 		return
 	}
 
-	if err := database.DB.Delete(&workspace).Error; err != nil{
+	err := database.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("workspace_id = ?", workspace.ID).
+			Delete(&models.WorkspaceMember{}).Error; err != nil {
+			return err
+		}
+
+		return tx.Unscoped().Delete(&workspace).Error
+	})
+
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Gagal menghapus workspace",
-			"error": err.Error(),
+			"error":   err.Error(),
 		})
 		return
 	}
