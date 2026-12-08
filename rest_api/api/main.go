@@ -177,6 +177,16 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteProject,
 	)
+	router.GET(
+		"/api/projects/:id/activities",
+		middleware.Auth(),
+		controllers.GetProjectActivities,
+	)
+	router.GET(
+		"/api/projects/:id/activities/:activityId",
+		middleware.Auth(),
+		controllers.GetProjectActivity,
+	)
 
 	//ProjectMember
 	router.POST(

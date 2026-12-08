@@ -129,6 +129,8 @@ func AddTaskAssignee(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menambahkan assignee atau membuat notifikasi", "error": err.Error()})
 		return
 	}
+	taskID := task.ID
+	recordActivity(actorID, project.ID, &taskID, "task.assignee_added", "Menugaskan user ke task: "+task.Title)
 	if err := taskAssigneeQuery().First(&assignee, assignee.ID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Assignee ditambahkan, tetapi gagal mengambil datanya"})
 		return
@@ -175,5 +177,7 @@ func DeleteTaskAssignee(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghapus assignee task"})
 		return
 	}
+	taskID := task.ID
+	recordActivity(actorID, project.ID, &taskID, "task.assignee_removed", "Melepas user dari task: "+task.Title)
 	c.JSON(http.StatusOK, gin.H{"message": "Assignee task berhasil dihapus"})
 }

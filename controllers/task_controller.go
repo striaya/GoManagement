@@ -209,6 +209,8 @@ func CreateTask(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat task", "error": err.Error()})
 		return
 	}
+	taskID := task.ID
+	recordActivity(userID, project.ID, &taskID, "task.created", "Membuat task: "+task.Title)
 	if err := taskQuery().First(&task, task.ID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Task dibuat, tetapi gagal mengambil datanya"})
 		return
@@ -249,7 +251,7 @@ func GetTask(c *gin.Context) {
 }
 
 func UpdateTask(c *gin.Context) {
-	project, _, ok := loadTaskProject(c)
+	project, userID, ok := loadTaskProject(c)
 	if !ok {
 		return
 	}
@@ -288,6 +290,8 @@ func UpdateTask(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui task", "error": err.Error()})
 		return
 	}
+	taskID := task.ID
+	recordActivity(userID, project.ID, &taskID, "task.updated", "Memperbarui task: "+task.Title)
 	if err := taskQuery().First(&task, task.ID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Task diperbarui, tetapi gagal mengambil datanya"})
 		return
@@ -296,7 +300,7 @@ func UpdateTask(c *gin.Context) {
 }
 
 func DeleteTask(c *gin.Context) {
-	project, _, ok := loadTaskProject(c)
+	project, userID, ok := loadTaskProject(c)
 	if !ok {
 		return
 	}
@@ -310,5 +314,7 @@ func DeleteTask(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghapus task", "error": err.Error()})
 		return
 	}
+	taskID := task.ID
+	recordActivity(userID, project.ID, &taskID, "task.deleted", "Menghapus task: "+task.Title)
 	c.JSON(http.StatusOK, gin.H{"message": "Task berhasil dihapus"})
 }

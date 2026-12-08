@@ -78,7 +78,7 @@ func canManageComment(project models.Project, comment models.Comment, actorID ui
 }
 
 func CreateComment(c *gin.Context) {
-	_, task, actorID, ok := loadCommentContext(c)
+	project, task, actorID, ok := loadCommentContext(c)
 	if !ok {
 		return
 	}
@@ -94,6 +94,8 @@ func CreateComment(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat komentar", "error": err.Error()})
 		return
 	}
+	taskID := task.ID
+	recordActivity(actorID, project.ID, &taskID, "comment.created", "Menambahkan komentar pada task: "+task.Title)
 	if err := commentQuery().First(&comment, comment.ID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Komentar dibuat, tetapi gagal mengambil datanya"})
 		return
@@ -159,6 +161,8 @@ func UpdateComment(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui komentar"})
 		return
 	}
+	taskID := task.ID
+	recordActivity(actorID, project.ID, &taskID, "comment.updated", "Mengubah komentar pada task: "+task.Title)
 	if err := commentQuery().First(&comment, comment.ID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Komentar diperbarui, tetapi gagal mengambil datanya"})
 		return
@@ -185,6 +189,8 @@ func DeleteComment(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghapus komentar"})
 		return
 	}
+	taskID := task.ID
+	recordActivity(actorID, project.ID, &taskID, "comment.deleted", "Menghapus komentar dari task: "+task.Title)
 	c.JSON(http.StatusOK, gin.H{"message": "Komentar berhasil dihapus"})
 }
 
