@@ -197,6 +197,48 @@ func main() {
 		middleware.Auth(),
 		controllers.DeleteComment,
 	)
+	
+	//Checklist
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/checklists",
+		middleware.Auth(),
+		controllers.CreateChecklist,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/checklists",
+		middleware.Auth(),
+		controllers.GetChecklists,
+	)
+	router.GET(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId",
+		middleware.Auth(),
+		controllers.GetChecklist,
+	)
+	router.PUT(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId",
+		middleware.Auth(),
+		controllers.UpdateChecklist,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId",
+		middleware.Auth(),
+		controllers.DeleteChecklist,
+	)
+	router.POST(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId/items",
+		middleware.Auth(),
+		controllers.AddChecklistItem,
+	)
+	router.PUT(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId/items/:itemId",
+		middleware.Auth(),
+		controllers.UpdateChecklistItem,
+	)
+	router.DELETE(
+		"/api/projects/:id/tasks/:taskId/checklists/:checklistId/items/:itemId",
+		middleware.Auth(),
+		controllers.DeleteChecklistItem,
+	)
 
 	//Profile
 	router.GET(
